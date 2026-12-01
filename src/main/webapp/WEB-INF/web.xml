@@ -81,6 +81,12 @@
         <param-value>0</param-value>
     </context-param>
 
+    <!-- An empty form field gives null, so Bean Validation (@NotNull, @NotBlank) reports it. -->
+    <context-param>
+        <param-name>jakarta.faces.INTERPRET_EMPTY_STRING_SUBMITTED_VALUES_AS_NULL</param-name>
+        <param-value>true</param-value>
+    </context-param>
+
     <!-- WebSocket endpoint of <f:websocket> (used by the chat to receive messages). -->
     <context-param>
         <param-name>jakarta.faces.ENABLE_WEBSOCKET_ENDPOINT</param-name>

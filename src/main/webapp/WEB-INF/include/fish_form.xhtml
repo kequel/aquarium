@@ -1,6 +1,8 @@
 <!--
     Form shared by the "new fish" and "edit fish" views.
     The backing bean (FishCreate or FishEdit) is passed in the "bean" parameter.
+    The fields are validated with the Bean Validation annotations of the Fish entity (and the own
+    @SpeciesName validator); the message of a field is shown under it.
 -->
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
                 xmlns:h="jakarta.faces.html"
@@ -11,61 +13,52 @@
     <h:form styleClass="form">
         <div class="field">
             <h:outputLabel for="species" value="#{msg['fish.species']}"/>
-            <h:inputText id="species" value="#{bean.fish.species}" required="true"
-                         requiredMessage="#{msg['fish.species.required']}"/>
+            <h:inputText id="species" value="#{bean.fish.species}"/>
+            <h:message for="species" styleClass="error"/>
         </div>
 
         <div class="field">
             <h:outputLabel for="lengthCm" value="#{msg['fish.length.label']}"/>
-            <h:inputText id="lengthCm" value="#{bean.fish.lengthCm}" required="true"
-                         pt:type="number" pt:min="0.1" pt:step="0.1"
-                         requiredMessage="#{msg['fish.length.required']}"
-                         converterMessage="#{msg['fish.length.number']}"
-                         validatorMessage="#{msg['fish.length.positive']}">
-                <f:validateDoubleRange minimum="0.1"/>
-            </h:inputText>
+            <h:inputText id="lengthCm" value="#{bean.fish.lengthCm}" pt:type="number" pt:step="0.1"
+                         converterMessage="#{msg['fish.length.number']}"/>
+            <h:message for="lengthCm" styleClass="error"/>
         </div>
 
         <div class="field">
             <h:outputLabel for="purchaseDate" value="#{msg['fish.purchaseDate.label']}"/>
-            <h:inputText id="purchaseDate" value="#{bean.fish.purchaseDate}" required="true"
-                         pt:type="datetime-local"
-                         requiredMessage="#{msg['fish.purchaseDate.required']}"
+            <h:inputText id="purchaseDate" value="#{bean.fish.purchaseDate}" pt:type="datetime-local"
                          converterMessage="#{msg['fish.purchaseDate.invalid']}">
                 <f:convertDateTime type="localDateTime" pattern="yyyy-MM-dd'T'HH:mm"/>
             </h:inputText>
+            <h:message for="purchaseDate" styleClass="error"/>
         </div>
 
         <div class="field">
             <h:outputLabel for="quantity" value="#{msg['fish.quantity']}"/>
-            <h:inputText id="quantity" value="#{bean.fish.quantity}" required="true"
-                         pt:type="number" pt:min="1" pt:step="1"
-                         requiredMessage="#{msg['fish.quantity.required']}"
-                         converterMessage="#{msg['fish.quantity.number']}"
-                         validatorMessage="#{msg['fish.quantity.min']}">
-                <f:validateLongRange minimum="1"/>
-            </h:inputText>
+            <h:inputText id="quantity" value="#{bean.fish.quantity}" pt:type="number" pt:step="1"
+                         converterMessage="#{msg['fish.quantity.number']}"/>
+            <h:message for="quantity" styleClass="error"/>
         </div>
 
         <div class="field">
             <h:outputLabel for="temperament" value="#{msg['fish.temperament']}"/>
-            <h:selectOneMenu id="temperament" value="#{bean.fish.temperament}" required="true"
-                             requiredMessage="#{msg['fish.temperament.required']}">
+            <h:selectOneMenu id="temperament" value="#{bean.fish.temperament}">
                 <f:selectItem itemLabel="#{msg['form.choose']}" noSelectionOption="true"/>
                 <f:selectItems value="#{bean.temperaments}" var="temperament"
                                itemLabel="#{msg['temperament.' += temperament]}" itemValue="#{temperament}"/>
             </h:selectOneMenu>
+            <h:message for="temperament" styleClass="error"/>
         </div>
 
         <div class="field">
             <h:outputLabel for="aquarium" value="#{msg['fish.aquarium']}"/>
             <!-- Aquarium objects are turned into ids and back by AquariumConverter. -->
-            <h:selectOneMenu id="aquarium" value="#{bean.fish.aquarium}" required="true"
-                             requiredMessage="#{msg['fish.aquarium.required']}">
+            <h:selectOneMenu id="aquarium" value="#{bean.fish.aquarium}">
                 <f:selectItem itemLabel="#{msg['form.choose']}" noSelectionOption="true"/>
                 <f:selectItems value="#{bean.aquariums}" var="aquarium"
                                itemLabel="#{aquarium.name}" itemValue="#{aquarium}"/>
             </h:selectOneMenu>
+            <h:message for="aquarium" styleClass="error"/>
         </div>
 
         <h:commandButton value="#{msg['form.save']}" action="#{bean.save}" styleClass="button"/>

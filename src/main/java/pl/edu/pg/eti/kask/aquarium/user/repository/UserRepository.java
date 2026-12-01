@@ -3,7 +3,11 @@ package pl.edu.pg.eti.kask.aquarium.user.repository;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Root;
 import pl.edu.pg.eti.kask.aquarium.user.entity.User;
+import pl.edu.pg.eti.kask.aquarium.user.entity.User_;
 import pl.edu.pg.eti.kask.aquarium.repository.Repository;
 
 import java.util.List;
@@ -26,12 +30,19 @@ public class UserRepository implements Repository<User, UUID> {
 
     @Override
     public List<User> findAll() {
-        return em.createQuery("select u from User u order by u.login", User.class).getResultList();
+        CriteriaBuilder cb = em.getCriteriaBuilder();
+        CriteriaQuery<User> query = cb.createQuery(User.class);
+        Root<User> user = query.from(User.class);
+        query.select(user).orderBy(cb.asc(user.get(User_.login)));
+        return em.createQuery(query).getResultList();
     }
 
     public Optional<User> findByLogin(String login) {
-        return em.createQuery("select u from User u where u.login = :login", User.class)
-                .setParameter("login", login)
+        CriteriaBuilder cb = em.getCriteriaBuilder();
+        CriteriaQuery<User> query = cb.createQuery(User.class);
+        Root<User> user = query.from(User.class);
+        query.select(user).where(cb.equal(user.get(User_.login), login));
+        return em.createQuery(query)
                 .getResultStream()
                 .findFirst();
     }

@@ -109,7 +109,7 @@ public class SecurityConfig {
     @Order(2)
     SecurityFilterChain defaultFilterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(authorize -> authorize.anyRequest().authenticated())
-                .formLogin(form -> form.defaultSuccessUrl("http://localhost:8080/lab7/"));
+                .formLogin(form -> form.defaultSuccessUrl("http://localhost:8080/lab8/"));
         return http.build();
     }
 
@@ -141,7 +141,7 @@ public class SecurityConfig {
                 .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
                 .authorizationGrantType(AuthorizationGrantType.REFRESH_TOKEN)
                 .authorizationGrantType(PasswordGrantAuthenticationToken.PASSWORD)
-                .redirectUri("http://localhost:8080/lab7/callback")
+                .redirectUri("http://localhost:8080/lab8/callback")
                 .scope(OidcScopes.OPENID)
                 .scope(OidcScopes.PROFILE)
                 .tokenSettings(TokenSettings.builder().accessTokenTimeToLive(TOKEN_TIME_TO_LIVE).build())

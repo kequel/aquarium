@@ -3,7 +3,11 @@ package pl.edu.pg.eti.kask.aquarium.aquarium.repository;
 import jakarta.enterprise.context.RequestScoped;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Root;
 import pl.edu.pg.eti.kask.aquarium.aquarium.entity.Aquarium;
+import pl.edu.pg.eti.kask.aquarium.aquarium.entity.Aquarium_;
 import pl.edu.pg.eti.kask.aquarium.repository.Repository;
 
 import java.util.List;
@@ -23,7 +27,11 @@ public class AquariumRepository implements Repository<Aquarium, UUID> {
 
     @Override
     public List<Aquarium> findAll() {
-        return em.createQuery("select a from Aquarium a order by a.name", Aquarium.class).getResultList();
+        CriteriaBuilder cb = em.getCriteriaBuilder();
+        CriteriaQuery<Aquarium> query = cb.createQuery(Aquarium.class);
+        Root<Aquarium> aquarium = query.from(Aquarium.class);
+        query.select(aquarium).orderBy(cb.asc(aquarium.get(Aquarium_.name)));
+        return em.createQuery(query).getResultList();
     }
 
     @Override

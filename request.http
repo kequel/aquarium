@@ -1,4 +1,4 @@
-@app = http://localhost:8080/lab7/api
+@app = http://localhost:8080/lab8/api
 @idp = http://localhost:9000
 @unknownId = 00000000-0000-0000-0000-000000000000
 @amazonId = 5d1f2b8a-3c47-4e0d-9a61-7b2e8f4c1a01
@@ -10,7 +10,7 @@
 
 # Użytkownicy testowi (hasło = login): admin (ADMIN), kevin, alice, bob (USER).
 # Ryby: kevin - Neon i Skalar (Amazonka), alice - Błazenek i Pokolec (Rafa), bob - Karp (Oczko wodne).
-# Najpierw uruchom oba serwery: lab7 (Payara, port 8080) i identity-provider (port 9000).
+# Najpierw uruchom oba serwery: lab8 (Payara, port 8080) i identity-provider (port 9000).
 # Klikaj po kolei: żądania "Token ..." zapamiętują tokeny, następne z nich korzystają.
 
 ### ================= 1. Dostawca tożsamości (OpenID Connect) =================

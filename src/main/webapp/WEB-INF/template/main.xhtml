@@ -40,7 +40,8 @@
     </nav>
 
     <main class="page-main">
-        <h:messages styleClass="messages"/>
+        <!-- Messages not tied to one field (e.g. version conflict); field messages are shown next to fields. -->
+        <h:messages styleClass="messages" globalOnly="true"/>
         <ui:insert name="content"/>
     </main>
 

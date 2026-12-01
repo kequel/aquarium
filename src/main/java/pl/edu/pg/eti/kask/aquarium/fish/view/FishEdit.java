@@ -1,5 +1,7 @@
 package pl.edu.pg.eti.kask.aquarium.fish.view;
 
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.FacesContext;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
@@ -8,11 +10,13 @@ import pl.edu.pg.eti.kask.aquarium.aquarium.service.AquariumService;
 import pl.edu.pg.eti.kask.aquarium.fish.entity.Fish;
 import pl.edu.pg.eti.kask.aquarium.fish.entity.Temperament;
 import pl.edu.pg.eti.kask.aquarium.exception.AccessDeniedException;
+import pl.edu.pg.eti.kask.aquarium.exception.VersionConflictException;
 import pl.edu.pg.eti.kask.aquarium.fish.service.FishService;
 import pl.edu.pg.eti.kask.aquarium.view.HttpErrors;
 
 import java.io.Serializable;
 import java.util.List;
+import java.util.ResourceBundle;
 import java.util.UUID;
 
 /**
@@ -30,6 +34,9 @@ public class FishEdit implements Serializable {
     private UUID id;
 
     private Fish fish;
+
+    /** Current state from the database, read after a failed save because of a version conflict. */
+    private Fish current;
 
     private List<Aquarium> aquariums;
 
@@ -62,11 +69,31 @@ public class FishEdit implements Serializable {
 
     /**
      * Saves the changes and shows the fish's aquarium (redirect after POST).
+     * If somebody else changed the fish in the meantime (optimistic locking), nothing is saved: the user gets
+     * a message, the current state from the database is shown next to the form and the form keeps the values
+     * entered by the user. Saving again overwrites the current state (the form takes over its version).
      */
     public String save() {
-        fishService.update(fish);
+        try {
+            fishService.update(fish);
+        } catch (VersionConflictException ex) {
+            current = fishService.find(id).orElse(null);
+            if (current == null) {
+                HttpErrors.notFound();
+                return null;
+            }
+            fish.setVersion(current.getVersion());
+            FacesContext context = FacesContext.getCurrentInstance();
+            ResourceBundle messages = context.getApplication().getResourceBundle(context, "msg");
+            context.addMessage(null, new FacesMessage(FacesMessage.SEVERITY_WARN,
+                    messages.getString("fish.conflict.message"), null));
+            return null;
+        }
         return "/aquarium/view?faces-redirect=true&id=" + fish.getAquarium().getId();
     }
+
+    /** @return the state from the database after a version conflict, null if there was no conflict */
+    public Fish getCurrent() { return current; }
 
     /** Options of the aquarium drop-down list. */
     public List<Aquarium> getAquariums() {

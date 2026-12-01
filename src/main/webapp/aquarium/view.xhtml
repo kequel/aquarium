@@ -2,6 +2,7 @@
                 xmlns:h="jakarta.faces.html"
                 xmlns:f="jakarta.faces.core"
                 xmlns:ui="jakarta.faces.facelets"
+                xmlns:pt="jakarta.faces.passthrough"
                 template="/WEB-INF/template/main.xhtml">
 
     <ui:define name="metadata">
@@ -36,6 +37,63 @@
                     </h:link>
                 </p>
 
+                <!--
+                    Filter: every field is optional, all filled ones must match (AND). The query is built
+                    dynamically with Criteria API. Sent with AJAX, only the fish list is rendered again.
+                -->
+                <h:form id="filter" styleClass="filter">
+                    <fieldset>
+                        <legend>#{msg['filter.title']}</legend>
+                        <div class="field">
+                            <h:outputLabel for="species" value="#{msg['fish.species']}"/>
+                            <h:inputText id="species" value="#{aquariumView.filter.species}"/>
+                        </div>
+                        <div class="field">
+                            <h:outputLabel for="lengthCm" value="#{msg['fish.length.label']}"/>
+                            <h:inputText id="lengthCm" value="#{aquariumView.filter.lengthCm}"
+                                         pt:type="number" pt:step="0.1"
+                                         converterMessage="#{msg['fish.length.number']}"/>
+                        </div>
+                        <div class="field">
+                            <h:outputLabel for="purchaseDate" value="#{msg['fish.purchaseDate']}"/>
+                            <h:inputText id="purchaseDate" value="#{aquariumView.filter.purchaseDate}"
+                                         pt:type="date" converterMessage="#{msg['fish.purchaseDate.invalid']}">
+                                <f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/>
+                            </h:inputText>
+                        </div>
+                        <div class="field">
+                            <h:outputLabel for="quantity" value="#{msg['fish.quantity']}"/>
+                            <h:inputText id="quantity" value="#{aquariumView.filter.quantity}"
+                                         pt:type="number" pt:step="1"
+                                         converterMessage="#{msg['fish.quantity.number']}"/>
+                        </div>
+                        <div class="field">
+                            <h:outputLabel for="temperament" value="#{msg['fish.temperament']}"/>
+                            <h:selectOneMenu id="temperament" value="#{aquariumView.filter.temperament}">
+                                <f:selectItem itemLabel="#{msg['filter.any']}" noSelectionOption="true"/>
+                                <f:selectItems value="#{aquariumView.temperaments}" var="temperament"
+                                               itemLabel="#{msg['temperament.' += temperament]}"
+                                               itemValue="#{temperament}"/>
+                            </h:selectOneMenu>
+                        </div>
+                        <div class="field">
+                            <h:outputLabel for="owner" value="#{msg['fish.owner']}"/>
+                            <h:inputText id="owner" value="#{aquariumView.filter.owner}"/>
+                        </div>
+                        <div class="actions">
+                            <h:commandButton value="#{msg['filter.apply']}" action="#{aquariumView.applyFilter}"
+                                             styleClass="button">
+                                <f:ajax execute="@form" render="@form :fish"/>
+                            </h:commandButton>
+                            <h:commandButton value="#{msg['filter.clear']}" action="#{aquariumView.clearFilter}"
+                                             styleClass="button button-danger">
+                                <f:ajax execute="@this" render="@form :fish"/>
+                            </h:commandButton>
+                        </div>
+                        <h:messages styleClass="messages"/>
+                    </fieldset>
+                </h:form>
+
                 <!-- Deleting is done with AJAX: only this block is rendered again, the page is not reloaded. -->
                 <h:panelGroup id="fish" layout="block">
                     <h:form rendered="#{not empty aquariumView.fish}">
@@ -57,6 +115,22 @@
                             <h:column>
                                 <f:facet name="header">#{msg['fish.owner']}</f:facet>
                                 #{fish.user.login}
+                            </h:column>
+                            <h:column>
+                                <f:facet name="header">#{msg['fish.version']}</f:facet>
+                                #{fish.version}
+                            </h:column>
+                            <h:column>
+                                <f:facet name="header">#{msg['fish.createdAt']}</f:facet>
+                                <h:outputText value="#{fish.createdAt}">
+                                    <f:convertDateTime type="localDateTime" pattern="dd.MM.yyyy HH:mm:ss"/>
+                                </h:outputText>
+                            </h:column>
+                            <h:column>
+                                <f:facet name="header">#{msg['fish.updatedAt']}</f:facet>
+                                <h:outputText value="#{fish.updatedAt}">
+                                    <f:convertDateTime type="localDateTime" pattern="dd.MM.yyyy HH:mm:ss"/>
+                                </h:outputText>
                             </h:column>
                             <h:column>
                                 <f:facet name="header">#{msg['table.actions']}</f:facet>

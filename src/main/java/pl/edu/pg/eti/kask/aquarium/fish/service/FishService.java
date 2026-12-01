@@ -4,12 +4,15 @@ import jakarta.annotation.security.RolesAllowed;
 import jakarta.ejb.LocalBean;
 import jakarta.ejb.Stateless;
 import jakarta.inject.Inject;
+import jakarta.persistence.OptimisticLockException;
 import jakarta.security.enterprise.SecurityContext;
 import pl.edu.pg.eti.kask.aquarium.aquarium.entity.Aquarium;
 import pl.edu.pg.eti.kask.aquarium.aquarium.repository.AquariumRepository;
 import pl.edu.pg.eti.kask.aquarium.exception.AccessDeniedException;
 import pl.edu.pg.eti.kask.aquarium.exception.NotFoundException;
+import pl.edu.pg.eti.kask.aquarium.exception.VersionConflictException;
 import pl.edu.pg.eti.kask.aquarium.fish.entity.Fish;
+import pl.edu.pg.eti.kask.aquarium.fish.filter.FishFilter;
 import pl.edu.pg.eti.kask.aquarium.fish.repository.FishRepository;
 import pl.edu.pg.eti.kask.aquarium.logging.LogOperation;
 import pl.edu.pg.eti.kask.aquarium.security.UserRoles;
@@ -90,9 +93,18 @@ public class FishService {
      */
     @RolesAllowed({UserRoles.ADMIN, UserRoles.USER})
     public Optional<List<Fish>> findAllByAquarium(UUID aquariumId) {
-        return aquariumRepository.find(aquariumId).map(aquarium -> isAdmin()
+        return findAllByAquarium(aquariumId, new FishFilter());
+    }
+
+    /**
+     * Like {@link #findAllByAquarium(UUID)}, but only fish matching all values given in the filter.
+     * The query is built dynamically by the repository (Criteria API).
+     */
+    @RolesAllowed({UserRoles.ADMIN, UserRoles.USER})
+    public Optional<List<Fish>> findAllByAquarium(UUID aquariumId, FishFilter filter) {
+        return aquariumRepository.find(aquariumId).map(aquarium -> isAdmin() && filter.isEmpty()
                 ? aquarium.getFish()
-                : fishRepository.findAllByAquariumAndUser(aquarium, callerLogin()));
+                : fishRepository.findAll(aquarium, isAdmin() ? null : callerLogin(), filter));
     }
 
     /**
@@ -119,8 +131,9 @@ public class FishService {
      * Saves changes of a fish. The owner cannot be changed. If the fish was moved to another aquarium,
      * it is also moved between the aquariums' fish lists.
      *
-     * @throws NotFoundException     if the fish or its new aquarium does not exist
-     * @throws AccessDeniedException if the fish belongs to another user
+     * @throws NotFoundException        if the fish or its new aquarium does not exist
+     * @throws AccessDeniedException    if the fish belongs to another user
+     * @throws VersionConflictException if the fish was changed by somebody else in the meantime
      */
     @RolesAllowed({UserRoles.ADMIN, UserRoles.USER})
     @LogOperation
@@ -135,7 +148,11 @@ public class FishService {
             current.getAquarium().getFish().remove(current);
             newAquarium.getFish().add(current);
         }
-        fishRepository.update(fish);
+        try {
+            fishRepository.update(fish);
+        } catch (OptimisticLockException ex) {
+            throw new VersionConflictException("Fish " + fish.getId() + " was changed by somebody else");
+        }
     }
 
     /**

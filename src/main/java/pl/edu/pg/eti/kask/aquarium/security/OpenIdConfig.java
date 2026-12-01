@@ -15,7 +15,7 @@ import jakarta.security.enterprise.authentication.mechanism.http.openid.ClaimsDe
         providerURI = "http://localhost:9000",
         clientId = "aquarium",
         clientSecret = "secret",
-        redirectURI = "http://localhost:8080/lab7/callback",
+        redirectURI = "http://localhost:8080/lab8/callback",
         scope = "openid",
         claimsDefinition = @ClaimsDefinition(callerNameClaim = "sub", callerGroupsClaim = "groups")
 )

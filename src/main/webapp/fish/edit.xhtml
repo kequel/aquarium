@@ -1,4 +1,5 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
                 xmlns:f="jakarta.faces.core"
                 xmlns:ui="jakarta.faces.facelets"
                 template="/WEB-INF/template/main.xhtml">
@@ -15,6 +16,37 @@
     <ui:define name="content">
         <section>
             <h1>#{msg['fish.edit.title']}: #{fishEdit.fish.species}</h1>
+            <!--
+                Shown after a version conflict: the current state from the database. The form below keeps
+                the values entered by the user; saving them again overwrites this state.
+            -->
+            <ui:fragment rendered="#{not empty fishEdit.current}">
+                <section class="conflict">
+                    <h2>#{msg['fish.conflict.current']}</h2>
+                    <dl class="details">
+                        <dt>#{msg['fish.species']}</dt>
+                        <dd>#{fishEdit.current.species}</dd>
+                        <dt>#{msg['fish.length']}</dt>
+                        <dd>#{fishEdit.current.lengthCm} cm</dd>
+                        <dt>#{msg['fish.purchaseDate']}</dt>
+                        <dd>
+                            <h:outputText value="#{fishEdit.current.purchaseDate}">
+                                <f:convertDateTime type="localDateTime" pattern="dd.MM.yyyy, HH:mm"/>
+                            </h:outputText>
+                        </dd>
+                        <dt>#{msg['fish.quantity']}</dt>
+                        <dd>#{fishEdit.current.quantity}</dd>
+                        <dt>#{msg['fish.temperament']}</dt>
+                        <dd>#{msg['temperament.' += fishEdit.current.temperament]}</dd>
+                        <dt>#{msg['fish.aquarium']}</dt>
+                        <dd>#{fishEdit.current.aquarium.name}</dd>
+                        <dt>#{msg['fish.version']}</dt>
+                        <dd>#{fishEdit.current.version}</dd>
+                    </dl>
+                    <h2>#{msg['fish.conflict.yours']}</h2>
+                </section>
+            </ui:fragment>
+
             <ui:include src="/WEB-INF/include/fish_form.xhtml">
                 <ui:param name="bean" value="#{fishEdit}"/>
             </ui:include>
